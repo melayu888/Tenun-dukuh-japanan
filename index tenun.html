@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tenun Dukuh Japanan | Desa Japanan, Cawas, Klaten</title>
+    <meta name="description" content="Website informasi dan pelestarian budaya tenun tradisional Desa Japanan, Kecamatan Cawas, Kabupaten Klaten.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    <style>
+        :root{--brown-900:#3E2723;--brown-800:#4E342E;--brown-700:#5D4037;--brown-600:#6D4C41;--brown-500:#795548;--brown-400:#8D6E63;--brown-300:#A1887F;--brown-200:#BCAAA4;--brown-100:#D7CCC8;--brown-50:#EFEBE9;--cream:#F5F0E8;--cream-light:#FFF8F0;--gold:#C9A84C;--gold-light:#D4B96A;--gold-dark:#A68A3E;--white:#FFFFFF;--text-primary:#3E2723;--text-secondary:#5D4037;--text-muted:#8D6E63;--bg-primary:#FFF8F0;--bg-secondary:#F5F0E8;--bg-card:#FFFFFF;--border:#D7CCC8;--shadow:0 4px 24px rgba(62,39,35,.08);--shadow-lg:0 12px 48px rgba(62,39,35,.12);--radius:12px;--radius-lg:20px}
+        *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth;font-size:16px}body{font-family:'Lato',sans-serif;color:var(--text-primary);background:var(--bg-primary);line-height:1.7;overflow-x:hidden}h1,h2,h3,h4,h5,h6{font-family:'Playfair Display',serif;font-weight:600;line-height:1.3}a{text-decoration:none;color:inherit}img{max-width:100%;height:auto;display:block}::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:var(--cream)}::-webkit-scrollbar-thumb{background:var(--brown-300);border-radius:4px}::-webkit-scrollbar-thumb:hover{background:var(--brown-500)}
+
+        .page-loader{position:fixed;inset:0;z-index:9999;background:var(--bg-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .5s,visibility .5s}.page-loader.hidden{opacity:0;visibility:hidden}.loader-spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.loader-text{font-family:'Playfair Display',serif;font-size:1rem;color:var(--brown-600)}
+
+        .navbar{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(255,248,240,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(215,204,200,.5);transition:all .3s}.navbar.scrolled{background:rgba(255,248,240,.95);box-shadow:0 2px 20px rgba(62,39,35,.08)}.navbar-inner{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:72px}.navbar-brand{display:flex;align-items:center;gap:12px}.navbar-logo{width:40px;height:40px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-radius:8px;display:flex;align-items:center;justify-content:center;color:white;font-size:20px}.navbar-title{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:600;color:var(--brown-900);line-height:1.2}.navbar-subtitle{font-size:.65rem;color:var(--text-muted);letter-spacing:.5px}.nav-links{display:flex;align-items:center;gap:2px;list-style:none}.nav-links a{padding:8px 12px;font-size:.82rem;font-weight:400;color:var(--text-secondary);border-radius:8px;transition:all .2s;white-space:nowrap}.nav-links a:hover,.nav-links a.active{color:var(--gold-dark);background:rgba(201,168,76,.08)}.nav-toggle{display:none;background:none;border:none;color:var(--brown-700);font-size:24px;cursor:pointer;padding:8px}@media(max-width:1024px){.nav-toggle{display:block}.nav-links{position:fixed;top:72px;left:0;right:0;background:rgba(255,248,240,.98);backdrop-filter:blur(20px);flex-direction:column;padding:16px 24px;gap:4px;border-bottom:1px solid var(--border);transform:translateY(-120%);opacity:0;transition:all .3s}.nav-links.open{transform:translateY(0);opacity:1}.nav-links a{width:100%;padding:12px 16px;font-size:.95rem}}
+
+        /* Hero — Picture 9 sebagai background */
+        .hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+        .hero-bg{position:absolute;inset:0;z-index:0}
+        .hero-bg img{width:100%;height:100%;object-fit:cover}
+        .hero-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(62,39,35,.88) 0%,rgba(93,64,55,.76) 40%,rgba(121,85,72,.65) 100%);z-index:1}
+        .hero-pattern{position:absolute;inset:0;z-index:2;opacity:.05;background-image:repeating-linear-gradient(0deg,transparent,transparent 20px,rgba(255,255,255,.2) 20px,rgba(255,255,255,.2) 21px),repeating-linear-gradient(90deg,transparent,transparent 20px,rgba(255,255,255,.2) 20px,rgba(255,255,255,.2) 21px)}
+        .hero-glow{position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(201,168,76,.12),transparent 70%);top:20%;left:50%;transform:translateX(-50%);z-index:2}
+        .hero-content{position:relative;z-index:3;text-align:center;max-width:820px;padding:0 24px}
+        .hero-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.3);border-radius:100px;color:var(--gold-light);font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:24px}
+        .hero h1{font-size:clamp(2rem,5vw,3.2rem);color:var(--white);font-weight:700;margin-bottom:20px;line-height:1.2}
+        .hero h1 span{color:var(--gold-light)}
+        .hero-desc{font-size:1.05rem;color:rgba(255,255,255,.8);margin-bottom:36px;line-height:1.8}
+        .hero-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+        .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;font-family:'Lato',sans-serif;font-size:.9rem;font-weight:700;border-radius:100px;border:none;cursor:pointer;transition:all .3s}
+        .btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:white;box-shadow:0 4px 20px rgba(201,168,76,.3)}.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(201,168,76,.4)}
+        .btn-outline{background:transparent;color:white;border:1.5px solid rgba(255,255,255,.4)}.btn-outline:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.7);transform:translateY(-2px)}
+        .hero-scroll{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;color:rgba(255,255,255,.5);font-size:.72rem;letter-spacing:1px;animation:float 3s ease-in-out infinite}@keyframes float{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-8px)}}
+
+        .section{padding:80px 24px;position:relative}.section-alt{background:var(--bg-secondary)}.container{max-width:1200px;margin:0 auto;position:relative;z-index:2}
+        .section-header{text-align:center;margin-bottom:56px}
+        .section-label{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold-dark);margin-bottom:12px}
+        .section-label::before,.section-label::after{content:'';width:24px;height:1px;background:var(--gold)}
+        .section-title{font-size:clamp(1.7rem,3.5vw,2.4rem);color:var(--brown-900);margin-bottom:16px}
+        .section-desc{font-size:1rem;color:var(--text-muted);max-width:640px;margin:0 auto;line-height:1.8}
+
+        /* Section dengan background gambar */
+        .section-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+        .section-bg img{width:100%;height:100%;object-fit:cover}
+        .section-bg-overlay{position:absolute;inset:0;z-index:1}
+
+        .reveal{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s}.reveal.active{opacity:1;transform:translateY(0)}
+        .reveal-left{opacity:0;transform:translateX(-40px);transition:opacity .8s,transform .8s}.reveal-left.active{opacity:1;transform:translateX(0)}
+        .reveal-right{opacity:0;transform:translateX(40px);transition:opacity .8s,transform .8s}.reveal-right.active{opacity:1;transform:translateX(0)}
+
+        .profil-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}@media(max-width:768px){.profil-grid{grid-template-columns:1fr;gap:32px}}
+        .profil-image{position:relative;border-radius:var(--radius-lg);overflow:hidden;aspect-ratio:4/3}
+        .profil-image img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+        .profil-image:hover img{transform:scale(1.05)}
+        .profil-image-overlay{position:absolute;bottom:0;left:0;right:0;padding:20px;background:linear-gradient(to top,rgba(62,39,35,.8),transparent);color:white;font-size:.82rem}
+        .profil-text h3{font-size:1.3rem;color:var(--brown-900);margin-bottom:14px}
+        .profil-text p{color:var(--text-secondary);margin-bottom:12px;font-size:.93rem;text-align:justify}
+        .profil-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}@media(max-width:600px){.profil-stats{grid-template-columns:repeat(2,1fr)}}
+        .stat-card{background:var(--bg-secondary);padding:14px 10px;border-radius:var(--radius);text-align:center;border:1px solid var(--border)}
+        .stat-number{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--gold-dark)}
+        .stat-label{font-size:.68rem;color:var(--text-muted);margin-top:2px}
+
+        .lurah-section{margin-top:32px}
+        .lurah-section h4{font-size:1.05rem;color:var(--brown-900);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+        .lurah-section h4 .iconify{color:var(--gold-dark);font-size:18px}
+        .lurah-table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border)}
+        .lurah-table{width:100%;border-collapse:collapse;font-size:.85rem}
+        .lurah-table thead{background:var(--brown-800);color:white}
+        .lurah-table th{padding:12px 16px;text-align:left;font-weight:700;font-size:.75rem;letter-spacing:.5px;text-transform:uppercase}
+        .lurah-table td{padding:10px 16px;border-bottom:1px solid var(--border);color:var(--text-secondary)}
+        .lurah-table tbody tr:last-child td{border-bottom:none}
+        .lurah-table tbody tr:nth-child(even){background:rgba(245,240,232,.5)}
+        .lurah-table tbody tr:hover{background:rgba(201,168,76,.06)}
+        .lurah-table .period{color:var(--gold-dark);font-weight:700;font-size:.8rem;white-space:nowrap}
+
+        .wilayah-container{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}@media(max-width:768px){.wilayah-container{grid-template-columns:1fr}}
+        .wilayah-map{position:relative;width:100%;aspect-ratio:1;max-width:400px;margin:0 auto}
+        .wilayah-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100px;height:100px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-family:'Playfair Display',serif;font-weight:700;font-size:.85rem;text-align:center;box-shadow:0 0 40px rgba(201,168,76,.3);z-index:2}
+        .wilayah-direction{position:absolute;display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);font-size:.82rem;font-weight:700;color:var(--brown-800);white-space:nowrap}
+        .wilayah-direction.north{top:2%;left:50%;transform:translateX(-50%)}
+        .wilayah-direction.south{bottom:2%;left:50%;transform:translateX(-50%)}
+        .wilayah-direction.east{right:0;top:50%;transform:translateY(-50%)}
+        .wilayah-direction.west{left:0;top:50%;transform:translateY(-50%)}
+        .wilayah-direction .dir-icon{color:var(--gold-dark);font-size:18px}
+        .wilayah-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:480px){.wilayah-cards{grid-template-columns:1fr}}
+        .wilayah-card{padding:20px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);display:flex;align-items:flex-start;gap:12px;transition:all .3s}
+        .wilayah-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--gold)}
+        .wilayah-card-icon{width:40px;height:40px;min-width:40px;background:linear-gradient(135deg,rgba(201,168,76,.1),rgba(201,168,76,.05));border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--gold-dark);font-size:18px}
+        .wilayah-card-title{font-family:'Playfair Display',serif;font-size:.85rem;font-weight:600;color:var(--brown-800);margin-bottom:2px}
+        .wilayah-card-value{font-size:.8rem;color:var(--text-muted)}
+
+        .visimisi-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px}@media(max-width:768px){.visimisi-grid{grid-template-columns:1fr}}
+        .visimisi-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:40px;position:relative;overflow:hidden;transition:all .3s}
+        .visimisi-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+        .visimisi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--gold),var(--gold-dark))}
+        .visimisi-icon{width:56px;height:56px;background:linear-gradient(135deg,rgba(201,168,76,.15),rgba(201,168,76,.05));border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--gold-dark);font-size:24px;margin-bottom:20px}
+        .visimisi-card h3{font-size:1.3rem;color:var(--brown-900);margin-bottom:16px}
+        .visimisi-card>p{color:var(--text-secondary);font-size:.93rem;line-height:1.9;text-align:justify}
+        .visi-highlight{margin-top:20px;padding:20px 24px;background:linear-gradient(135deg,rgba(201,168,76,.06),rgba(201,168,76,.02));border-left:4px solid var(--gold);border-radius:0 var(--radius) var(--radius) 0;font-style:italic;color:var(--brown-700);font-size:.92rem;line-height:1.9}
+        .misi-list{list-style:none;margin-top:20px}
+        .misi-list li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid rgba(215,204,200,.5);color:var(--text-secondary);font-size:.88rem;line-height:1.8;text-align:justify}
+        .misi-list li:last-child{border-bottom:none}
+        .misi-num{width:26px;height:26px;min-width:26px;background:var(--gold);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;margin-top:2px}
+        .misi-keyword{font-weight:700;color:var(--gold-dark)}
+
+        /* Gapura — Picture3 gapura sebagai background */
+        .gapura-hero{position:relative;border-radius:var(--radius-lg);overflow:hidden;max-width:900px;margin:0 auto;aspect-ratio:16/9;box-shadow:var(--shadow-lg)}
+        .gapura-hero img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+        .gapura-hero:hover img{transform:scale(1.03)}
+        .gapura-hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(62,39,35,.88) 0%,rgba(62,39,35,.4) 35%,rgba(62,39,35,.15) 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:40px}
+        .gapura-hero-label{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(201,168,76,.2);border:1px solid rgba(201,168,76,.4);border-radius:100px;color:var(--gold-light);font-size:.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;width:fit-content}
+        .gapura-hero-title{font-family:'Playfair Display',serif;font-size:clamp(1.3rem,3vw,1.8rem);color:white;font-weight:700;margin-bottom:8px}
+        .gapura-hero-subtitle{font-size:.9rem;color:rgba(255,255,255,.75);max-width:600px;line-height:1.8}
+
+        .sejarah-content{max-width:860px;margin:0 auto}
+        .sejarah-content h3{font-size:1.3rem;color:var(--brown-900);margin:32px 0 14px;display:flex;align-items:center;gap:10px}
+        .sejarah-content h3:first-child{margin-top:0}
+        .sejarah-content h3 .iconify{color:var(--gold-dark);font-size:22px}
+        .sejarah-content p{color:var(--text-secondary);font-size:.93rem;line-height:1.9;margin-bottom:16px;text-align:justify}
+        .sejarah-content p:last-child{margin-bottom:0}
+        .tantangan-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:860px;margin:28px auto 0}@media(max-width:600px){.tantangan-grid{grid-template-columns:1fr}}
+        .tantangan-item{display:flex;align-items:flex-start;gap:12px;padding:16px 18px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);transition:all .3s}
+        .tantangan-item:hover{border-color:var(--gold);box-shadow:var(--shadow)}
+        .tantangan-num{width:28px;height:28px;min-width:28px;background:rgba(201,168,76,.12);color:var(--gold-dark);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;margin-top:1px}
+        .tantangan-item p{margin:0;font-size:.85rem;color:var(--text-secondary);line-height:1.6}
+
+        .galeri-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}@media(max-width:768px){.galeri-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.galeri-grid{grid-template-columns:1fr}}
+        .galeri-item{position:relative;border-radius:var(--radius);overflow:hidden;aspect-ratio:1;background:linear-gradient(135deg,var(--cream),var(--bg-secondary));border:2px dashed var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--text-muted)}
+        .galeri-item .iconify{font-size:32px;color:var(--brown-300)}
+        .galeri-item span{font-size:.75rem;font-style:italic}
+
+        /* Jenis tenun — gambar nyata */
+        .jenis-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:24px}@media(max-width:480px){.jenis-grid{grid-template-columns:1fr}}
+        .jenis-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;transition:all .4s}
+        .jenis-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg);border-color:var(--gold)}
+        .jenis-card-image{aspect-ratio:16/10;overflow:hidden}
+        .jenis-card-image img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+        .jenis-card:hover .jenis-card-image img{transform:scale(1.06)}
+        .jenis-card-body{padding:24px}
+        .jenis-card-tag{display:inline-block;padding:4px 12px;background:rgba(201,168,76,.1);color:var(--gold-dark);font-size:.68rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:100px;margin-bottom:10px}
+        .jenis-card h3{font-size:1.15rem;color:var(--brown-900);margin-bottom:10px}
+        .jenis-card p{font-size:.85rem;color:var(--text-muted);line-height:1.7;margin-bottom:14px;text-align:justify}
+        .jenis-card-details{display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid var(--border)}
+        .jenis-detail{display:flex;align-items:flex-start;gap:8px;font-size:.82rem}
+        .jenis-detail .iconify{color:var(--gold-dark);font-size:16px;margin-top:2px;min-width:16px}
+        .jenis-detail span{color:var(--text-secondary)}
+
+        .keunggulan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+        .keunggulan-card{padding:28px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);text-align:left;transition:all .3s;position:relative;overflow:hidden}
+        .keunggulan-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold-dark));transform:scaleX(0);transition:transform .3s}
+        .keunggulan-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--gold)}
+        .keunggulan-card:hover::after{transform:scaleX(1)}
+        .keunggulan-icon{width:52px;height:52px;background:linear-gradient(135deg,rgba(201,168,76,.12),rgba(201,168,76,.04));border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--gold-dark);font-size:24px;margin-bottom:16px}
+        .keunggulan-card h4{font-size:.95rem;color:var(--brown-900);margin-bottom:8px}
+        .keunggulan-card p{font-size:.82rem;color:var(--text-muted);line-height:1.7}
+        .keunggulan-card .keunggulan-highlight{display:inline-block;margin-top:10px;padding:4px 10px;background:rgba(201,168,76,.08);color:var(--gold-dark);font-size:.72rem;font-weight:700;border-radius:100px}
+
+        .proses-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:36px;flex-wrap:wrap}
+        .proses-tab{padding:10px 24px;border:1.5px solid var(--border);border-radius:100px;background:var(--bg-card);font-family:'Lato',sans-serif;font-size:.85rem;font-weight:700;color:var(--text-secondary);cursor:pointer;transition:all .2s}
+        .proses-tab.active{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:white;border-color:transparent;box-shadow:0 4px 16px rgba(201,168,76,.3)}
+        .proses-tab:hover:not(.active){border-color:var(--gold);color:var(--gold-dark)}
+        .proses-panel{display:none}.proses-panel.active{display:block}
+        .proses-steps{max-width:860px;margin:0 auto}
+        .proses-step{display:flex;gap:20px;padding:24px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+        .proses-step:last-child{border-bottom:none}
+        .proses-step-num{width:40px;height:40px;min-width:40px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:white;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1rem;font-weight:700}
+        .proses-step-content h4{font-size:1rem;color:var(--brown-900);margin-bottom:6px}
+        .proses-step-content p{font-size:.88rem;color:var(--text-secondary);line-height:1.8;text-align:justify}
+        .proses-step-content .step-note{display:inline-block;margin-top:8px;padding:4px 12px;background:rgba(201,168,76,.08);color:var(--gold-dark);font-size:.75rem;font-weight:700;border-radius:100px}
+        .alur-box{max-width:860px;margin:32px auto 0;padding:24px 28px;background:linear-gradient(135deg,rgba(201,168,76,.06),rgba(201,168,76,.02));border:1px solid rgba(201,168,76,.2);border-radius:var(--radius)}
+        .alur-box h4{font-size:.85rem;color:var(--gold-dark);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+        .alur-box h4 .iconify{font-size:18px}
+        .alur-text{font-size:.85rem;color:var(--brown-700);line-height:1.8;font-weight:700}
+
+        .map-container{border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow)}
+        #map{height:500px;width:100%}@media(max-width:768px){#map{height:350px}}
+        .map-info{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:24px}
+        .map-info-card{padding:16px 20px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);display:flex;align-items:center;gap:12px}
+        .map-info-card .iconify{color:var(--gold-dark);font-size:20px}
+        .map-info-card div{font-size:.85rem}
+        .info-label{font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
+        .info-value{color:var(--brown-800);font-weight:700}
+
+        .video-container{max-width:900px;margin:0 auto;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-lg);border:1px solid var(--border)}
+        .video-container iframe{width:100%;aspect-ratio:16/9;display:block}
+
+        .footer{background:var(--brown-900);color:rgba(255,255,255,.7);padding:60px 24px 30px}
+        .footer-inner{max-width:1200px;margin:0 auto}
+        .footer-top{display:grid;grid-template-columns:2fr 1fr 1fr;gap:48px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.1)}@media(max-width:768px){.footer-top{grid-template-columns:1fr;gap:32px}}
+        .footer-brand h3{font-size:1.3rem;color:white;margin-bottom:12px}
+        .footer-brand p{font-size:.85rem;line-height:1.8;margin-bottom:16px}
+        .footer-address{display:flex;align-items:flex-start;gap:8px;font-size:.85rem}
+        .footer-address .iconify{color:var(--gold);font-size:18px;margin-top:2px}
+        .footer-col h4{font-size:.82rem;color:white;margin-bottom:16px;font-family:'Lato',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+        .footer-col ul{list-style:none}
+        .footer-col ul li{margin-bottom:10px}
+        .footer-col ul a{font-size:.85rem;color:rgba(255,255,255,.6);transition:color .2s}
+        .footer-col ul a:hover{color:var(--gold-light)}
+        .footer-bottom{padding-top:24px;text-align:center;font-size:.8rem;color:rgba(255,255,255,.4)}
+        .footer-pattern{width:100%;height:6px;background:repeating-linear-gradient(90deg,var(--gold) 0px,var(--gold) 20px,transparent 20px,transparent 40px,var(--brown-600) 40px,var(--brown-600) 60px,transparent 60px,transparent 80px);margin-bottom:40px;border-radius:3px}
+
+        .back-to-top{position:fixed;bottom:30px;right:30px;width:48px;height:48px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:white;border:none;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(201,168,76,.4);opacity:0;visibility:hidden;transform:translateY(20px);transition:all .3s;z-index:999}
+        .back-to-top.visible{opacity:1;visibility:visible;transform:translateY(0)}
+        .back-to-top:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(201,168,76,.5)}
+    </style>
+</head>
+<body>
+<div class="page-loader" id="pageLoader"><div class="loader-spinner"></div><div class="loader-text">Memuat...</div></div>
+
+<nav class="navbar" id="navbar">
+    <div class="navbar-inner">
+        <a href="#beranda" class="navbar-brand">
+            <div class="navbar-logo"><span class="iconify" data-icon="lucide:grid-3x3"></span></div>
+            <div><div class="navbar-title">Tenun Dukuh Japanan</div><div class="navbar-subtitle">Desa Japanan, Cawas, Klaten</div></div>
+        </a>
+        <button class="nav-toggle" id="navToggle" aria-label="Menu"><span class="iconify" data-icon="lucide:menu"></span></button>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#beranda" class="active">Beranda</a></li>
+            <li><a href="#profil">Profil Desa</a></li>
+            <li><a href="#sejarah">Sejarah Tenun</a></li>
+            <li><a href="#jenis">Jenis Tenun</a></li>
+            <li><a href="#keunggulan">Keunggulan</a></li>
+            <li><a href="#pembuatan">Cara Pembuatan</a></li>
+            <li><a href="#galeri">Galeri</a></li>
+            <li><a href="#peta">Peta</a></li>
+            <li><a href="#video">Video</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- Hero — Picture 9 sebagai background -->
+<section class="hero" id="beranda">
+    <div class="hero-bg">
+        <img src="https://z-cdn-media.chatglm.cn/files/51df1ac4-8929-4d96-b4a7-33d7d601cf21.jpg?auth_key=1883574488-a8c3734cdfde4f19adc06a280e766127-0-9aadcfdf556d566c9f0696bef91a8171" alt="Alat Tenun Tradisional Dukuh Japanan" loading="eager">
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-pattern"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+        <div class="hero-badge"><span class="iconify" data-icon="lucide:star"></span>Warisan Budaya Jawa</div>
+        <h1>Melestarikan Warisan Budaya Melalui <span>Tenun Dukuh Japanan</span></h1>
+        <p class="hero-desc">Tenun tradisional Dukuh Japanan merupakan warisan budaya yang telah berkembang secara turun-temurun, mencerminkan kearifan lokal dan identitas masyarakat Desa Japanan, Kecamatan Cawas, Kabupaten Klaten.</p>
+        <div class="hero-buttons">
+            <a href="#profil" class="btn btn-primary"><span class="iconify" data-icon="lucide:compass"></span>Jelajahi Informasi</a>
+            <a href="#galeri" class="btn btn-outline"><span class="iconify" data-icon="lucide:image"></span>Lihat Galeri</a>
+        </div>
+    </div>
+    <div class="hero-scroll"><span>GULIR KE BAWAH</span><span class="iconify" data-icon="lucide:chevron-down" style="font-size:20px"></span></div>
+</section>
+
+<!-- Profil Desa — Picture 9 sebagai background section, Picture 2 di area gambar -->
+<section class="section" id="profil" style="background:var(--bg-primary)">
+    <!-- Background gambar Picture 9 -->
+    <div class="section-bg">
+        <img src="https://z-cdn-media.chatglm.cn/files/51df1ac4-8929-4d96-b4a7-33d7d601cf21.jpg?auth_key=1883574488-a8c3734cdfde4f19adc06a280e766127-0-9aadcfdf556d566c9f0696bef91a8171" alt="" loading="lazy">
+    </div>
+    <div class="section-bg-overlay" style="background:rgba(255,248,240,.92)"></div>
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="section-label">Profil Desa</div>
+            <h2 class="section-title">Mengenal Desa Japanan</h2>
+            <p class="section-desc">Gambaran umum Desa Japanan yang menjadi sentra pelestarian tenun tradisional di Kecamatan Cawas.</p>
+        </div>
+        <div class="profil-grid">
+            <div class="profil-image reveal-left">
+                <!-- Picture 2 — Kantor Desa Japanan -->
+                <img src="https://z-cdn-media.chatglm.cn/files/46c33e15-8098-41b4-99c5-9d7c18b525bf.jpg?auth_key=1883574488-057bc32d71144c91a72fbcdd6451b5be-0-562b1ffcd0b7955e3edec2e42f834f47" alt="Kantor Desa Japanan" loading="lazy">
+                <div class="profil-image-overlay"><span class="iconify" data-icon="lucide:map-pin" style="margin-right:6px"></span>Kantor Desa Japanan, Kecamatan Cawas</div>
+            </div>
+            <div class="profil-text reveal-right">
+                <h3>Sejarah Berdirinya Desa Japanan</h3>
+                <p>Desa Japanan merupakan salah satu desa yang ada di Kecamatan Cawas. Salah satu dusun di Desa Japanan pada masa revolusi (1948–1949) dijadikan tempat berlindung gerilyawan dari pasukan Belanda. Selain itu, juga dijadikan tempat tinggal Bupati Klaten dan stafnya untuk menjalankan pemerintahannya. Para pejabat Klaten menetap di Dusun Turunan, Desa Japanan, kurang lebih selama enam hingga sepuluh bulan.</p>
+                <p>Menurut informasi dari kalangan tokoh masyarakat, Desa Japanan berdiri sekitar tahun 1800-an dan diberi nama Desa Japanan. Nama "Japanan" diambil dari kata "Japan" yang maksudnya untuk mengenang sesepuh desa yang pertama kali menemukan wilayah ini.</p>
+                <div class="profil-stats">
+                    <div class="stat-card"><div class="stat-number">2.031</div><div class="stat-label">Jiwa</div></div>
+                    <div class="stat-card"><div class="stat-number">49,5%</div><div class="stat-label">Laki-laki</div></div>
+                    <div class="stat-card"><div class="stat-number">50,5%</div><div class="stat-label">Perempuan</div></div>
+                    <div class="stat-card"><div class="stat-number">1,68</div><div class="stat-label">km² Luas</div></div>
+                </div>
+                <div class="lurah-section reveal">
+                    <h4><span class="iconify" data-icon="lucide:users"></span>Daftar Lurah / Kepala Desa Japanan</h4>
+                    <div class="lurah-table-wrap">
+                        <table class="lurah-table">
+                            <thead><tr><th>No</th><th>Nama</th><th>Periode</th></tr></thead>
+                            <tbody>
+                                <tr><td>1</td><td>Ki Truno Joyo</td><td class="period">— s.d. 1965</td></tr>
+                                <tr><td>2</td><td>Kyai Joyo Suwignyo</td><td class="period">1965 – 1980</td></tr>
+                                <tr><td>3</td><td>Sutardjo</td><td class="period">1985 – 1993</td></tr>
+                                <tr><td>4</td><td>Samijo</td><td class="period">1994 – 2002</td></tr>
+                                <tr><td>5</td><td>Poniman</td><td class="period">2002 – 2008</td></tr>
+                                <tr><td>6</td><td>Sugino</td><td class="period">2008 – 2013</td></tr>
+                                <tr><td>7</td><td>Samijo Jayeng Katon</td><td class="period">2013 – 2019</td></tr>
+                                <tr><td>8</td><td>Eko Puji Sarwono</td><td class="period">2019 – sekarang</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Batas Wilayah -->
+<section class="section section-alt" id="wilayah">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="section-label">Geografis</div>
+            <h2 class="section-title">Batas Wilayah Desa</h2>
+            <p class="section-desc">Letak Desa Japanan dengan luas wilayah 1,68 km² yang dikelilingi empat desa tetangga.</p>
+        </div>
+        <div class="wilayah-container">
+            <div class="wilayah-map reveal-left">
+                <div class="wilayah-center">Desa<br>Japanan</div>
+                <div class="wilayah-direction north"><span class="iconify dir-icon" data-icon="lucide:arrow-up"></span><span>Utara</span></div>
+                <div class="wilayah-direction south"><span class="iconify dir-icon" data-icon="lucide:arrow-down"></span><span>Selatan</span></div>
+                <div class="wilayah-direction east"><span class="iconify dir-icon" data-icon="lucide:arrow-right"></span><span>Timur</span></div>
+                <div class="wilayah-direction west"><span class="iconify dir-icon" data-icon="lucide:arrow-left"></span><span>Barat</span></div>
+            </div>
+            <div class="wilayah-cards reveal-right">
+                <div class="wilayah-card"><div class="wilayah-card-icon"><span class="iconify" data-icon="lucide:arrow-up-circle"></span></div><div><div class="wilayah-card-title">Sebelah Utara</div><div class="wilayah-card-value">Desa Bogor</div></div></div>
+                <div class="wilayah-card"><div class="wilayah-card-icon"><span class="iconify" data-icon="lucide:arrow-down-circle"></span></div><div><div class="wilayah-card-title">Sebelah Selatan</div><div class="wilayah-card-value">Desa Tirtomarto</div></div></div>
+                <div class="wilayah-card"><div class="wilayah-card-icon"><span class="iconify" data-icon="lucide:arrow-right-circle"></span></div><div><div class="wilayah-card-title">Sebelah Timur</div><div class="wilayah-card-value">Desa Tlingsing</div></div></div>
+                <div class="wilayah-card"><div class="wilayah-card-icon"><span class="iconify" data-icon="lucide:arrow-left-circle"></span></div><div><div class="wilayah-card-title">Sebelah Barat</div><div class="wilayah-card-value">Desa Mlese</div></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Visi Misi -->
+<section class="section" id="visimisi">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="section-label">Arah Pembangunan</div>
+            <h2 class="section-title">Visi dan Misi Desa</h2>
+            <p class="section-desc">Tonggak utama pembangunan dan pelestarian budaya di Desa Japanan.</p>
+        </div>
+        <div class="visimisi-grid">
+            <div class="visimisi-card reveal-left">
+                <div class="visimisi-icon"><span class="iconify" data-icon="lucide:eye"></span></div>
+                <h3>Visi Desa</h3>
+                <p>Terwujudnya masyarakat Desa yang harmonis, damai dan sejahtera dalam suasana kebersamaan yang kuat, patuh dan taat menjalankan kewajibannya pada pemerintah dan agama.</p>
+                <div class="visi-highlight">
+                    "Harmonis · Damai · Sejahtera · Kebersamaan"
+                </div>
+            </div>
+            <div class="visimisi-card reveal-right">
+                <div class="visimisi-icon"><span class="iconify" data-icon="lucide:target"></span></div>
+                <h3>Misi Desa</h3>
+                <ul class="misi-list">
+                    <li><span class="misi-num">1</span><span><span class="misi-keyword">Tata Kelola Pemerintahan Baik</span> — Menyelenggarakan pemerintahan desa yang mengacu pada prinsip-prinsip pemerintahan yang baik, bersih, dan transparan.</span></li>
+                    <li><span class="misi-num">2</span><span><span class="misi-keyword">Pembangunan Partisipatif</span> — Menyelenggarakan pembangunan berbasis manajemen modern yang melibatkan seluruh elemen masyarakat, dari perencanaan hingga pemeliharaan.</span></li>
+                    <li><span class="misi-num">3</span><span><span class="misi-keyword">Pelayanan Prima</span> — Memberikan pelayanan terbaik dalam segala aspek program pembangunan sesuai kebutuhan dan kepentingan masyarakat.</span></li>
+                    <li><span class="misi-num">4</span><span><span class="misi-keyword">Demokrasi & Kearifan Lokal</span> — Menumbuhkembangkan semangat demokrasi dengan mengedepankan nilai-nilai kearifan sosial masyarakat.</span></li>
+                    <li><span class="misi-num">5</span><span><span class="misi-keyword">Penguatan Masyarakat Sipil</span> — Menyelenggarakan secara berkesinambungan berbagai aktivitas yang memperkuat posisi masyarakat sipil (civil society).</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Gapura — Picture 3 gapura sebagai background -->
+<section class="section section-alt" id="gapura">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="section-label">Identitas Wilayah</div>
+            <h2 class="section-title">Gapura Dukuh Japanan</h2>
+            <p class="section-desc">Gapura yang menjadi pintu gerbang identitas dan kebanggaan warga Dukuh Japanan.</p>
+        </div>
+        <div class="gapura-hero reveal">
+            <!-- Picture 3 — Gapura DK JAPANAN -->
+            <img src="https://z-cdn-media.chatglm.cn/files/6ec899a8-4a83-49b6-a98c-1fe59b82c080.jpg?auth_key=1883574488-8e24876f3bcf41ed86ac63ba9c5a641-0-c34bca4a35522681281a428845cfd920" alt="Gapura Dukuh Japanan" loading="lazy">
+            <div class="gapura-hero-overlay">
+                <div class="gapura-hero-label"><span class="iconify" data-icon="lucide:arch"></span>Gapura Utama</div>
+                <div class="gapura-hero-title">Gapura Dukuh Japanan</div>
+                <div class="gapura-hero-subtitle">Dukuh Japanan merupakan salah satu dukuh yang berada di wilayah administratif Desa Japanan, Kecamatan Cawas, Kabupaten Klaten, Provinsi Jawa Tengah. Dukuh ini menjadi pusat aktivitas masyarakat desa, baik dalam bidang sosial, budaya, maupun ekonomi. Sebagian besar penduduk bermata pencaharian sebagai petani, buruh tani, pedagang, serta pelaku usaha mikro. Selain sektor pertanian, Dukuh Japanan juga dikenal sebagai lokasi berkembangnya kerajinan Tenun Japanan, yaitu kain tenun tradisional yang masih diproduksi secara manual menggunakan Alat Tenun Bukan Mesin (ATBM). Kerajinan tersebut menjadi salah satu warisan budaya lokal yang memiliki nilai ekonomi dan terus dilestarikan oleh masyarakat setempat melalui usaha rumah tangga (home industry).</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Sejarah Tenun -->
+<section class="section" id="sejarah">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="section-label">Warisan Leluhur</div>
+            <h2 class="section-title">Sejarah Tenun di Dukuh Japanan</h2>
+            <p class="section-desc">Menelusuri asal-usul dan perkembangan tenun tradisional di Dukuh Japanan.</p>
+        </div>
+        <div class="sejarah-content">
+            <h3 class="reveal"><span class="iconify" data-icon="lucide:book-open"></span>Asal-Usul Tenun di Dukuh Japanan</h3>
+            <p class="reveal">Sejarah Tenun di Dukuh Japanan berawal dari berkembangnya keterampilan menenun di kalangan masyarakat yang dipengaruhi oleh lingkungan sekitar. Dahulu banyak warga yang memiliki kemampuan menenun, sehingga masyarakat lain ikut belajar kepada tetangga, saudara, atau orang-orang di sekitarnya yang telah lebih dahulu menguasai teknik menenun.</p>
+            <p class="reveal">Selain itu, keberadaan pabrik tenun pada masa lalu juga menjadi tempat bagi sebagian masyarakat untuk memperoleh pengalaman dan keterampilan sebelum akhirnya menerapkan kemampuan tersebut di rumah masing-masing. Kondisi tersebut menyebabkan kegiatan menenun berkembang secara alami di Dukuh Japanan dan menjadi salah satu kerajinan yang diwariskan dari generasi ke generasi.</p>
+            <p class="reveal">Seiring waktu, hasil tenun yang diproduksi mengalami perkembangan, mulai dari kain putih hingga kain serbet yang kemudian dipasarkan melalui pengepul ke berbagai daerah.</p>
+            <h3 class="reveal"><span class="iconify" data-icon="lucide:alert-triangle"></span>Tantangan Tenun di Dukuh Japanan</h3>
+            <p class="reveal">Meskipun memiliki nilai budaya dan ekonomi yang penting, tenun di Dukuh Japanan menghadapi sejumlah tantangan:</p>
+            <div class="tantangan-grid reveal">
+                <div class="tantangan-item"><div class="tantangan-num">1</div><p>Minimnya regenerasi pengrajin, sehingga jumlah penenun aktif terus berkurang.</p></div>
+                <div class="tantangan-item"><div class="tantangan-num">2</div><p>Alat Tenun Bukan Mesin (ATBM) sudah tua, sering mengalami kerusakan dan menghambat produksi.</p></div>
+                <div class="tantangan-item"><div class="tantangan-num">3</div><p>Proses produksi masih manual, membutuhkan tenaga, ketelitian, dan waktu yang lebih lama.</p></div>
+                <div class="tantangan-item"><div class="tantangan-num">4</div><p>Ketergantungan pada pengepul dalam pemasaran, keterbatasan menentukan harga.</p></div>
+                <div class="tantangan-item"><div class="tantangan-num">5</div><p>Persaingan dengan produk tekstil modern yang lebih cepat dan lebih murah.</p></div>
+                <div class="tantangan-item"><div class="tantangan-num">6</div><p>Produktivitas terbatas karena proses penenunan tradisional membutuhkan waktu relatif lama.</p></div>
+                <div class="tantangan-item"><div class="tantangan-num">7</div><p>Kurangnya inovasi produk dan strategi pemasaran, daya saing masih rendah.</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Jenis Tenun — IMG_5553 untuk Lurik, Picture 3 (orang menenun) untuk Serbet -->
+<section class="section section-alt" id="jenis">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="section-label">Keragaman Produk</div>
+            <h2 class="section-title">Jenis Tenun Japanan</h2>
+            <p class="section-desc">Dua jenis produk tenun utama yang dihasilkan di Dukuh Japanan.</p>
+        </div>
+        <div class="jenis-grid">
+            <div class="jenis-card reveal">
+                <!-- IMG_5553 — Tenun Lurik (alat tenun dengan benang hitam/coklat/kuning) -->
+                <div class="jenis-card-image">
+                    <img src="https://z-cdn-media.chatglm.cn/files/c7a3d513-08f8-4a02-9485-a9e96c5b3333.JPG?auth_key=1883574488-73811a3bb70e4c419b12e50d70542e62-0-1dd29fc5137f423ffeea9c59896bc0bc" alt="Alat Tenun Lurik - Benang berpola garis hitam coklat kuning" loading="lazy">
+                </div>
+                <div class="jenis-card-body">
+                    <span class="jenis-card-tag">Alat Tenun Mesin (ATM)</span>
+                    <h3>Tenun Lurik</h3>
+                    <p>Tenun lurik merupakan kain tenun bermotif garis-garis yang diproduksi menggunakan alat tenun mesin sehingga proses pembuatannya lebih cepat dan mampu menghasilkan kain dalam jumlah yang lebih banyak. Di Dukuh Japanan, hanya terdapat 1 pengrajin yang menggunakan alat tenun mesin untuk memproduksi kain lurik.</p>
+                    <div class="jenis-card-details">
+                        <div class="jenis-detail"><span class="iconify" data-icon="lucide:palette"></span><span><strong>Motif Khas:</strong> Garis-garis yang seragam dan konsisten</span></div>
+                        <div class="jenis-detail"><span class="iconify" data-icon="lucide:scan-search"></span><span><strong>Ciri-ciri:</strong> Diproduksi dengan ATM, motif konsisten, produksi skala besar</span></div>
+                        <div class="jenis-detail"><span class="iconify" data-icon="lucide:shirt"></span><span><strong>Kegunaan:</strong> Baju surjan, kemeja, dan berbagai produk fesyen</span></div>
+                        <div class="jenis-detail"><span class="iconify" data-icon="lucide:user"></span><span><strong>Pengrajin:</strong> 1 orang pengrajin di Dukuh Japanan</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="jenis-card reveal">
+                <!-- Picture 3 (kedua) — Orang menenun untuk Serbet -->
+                <div class="jenis-card-image">
+                    <img src="https://z-cdn-media.chatglm.cn/files/0dd13a70-a242-4429-9d4d-da69ee75550c.jpg?auth_key=1883574488-93e8f7e8bd69414a84a521f6fbd575e6-0-cf204c68da9d6eded1fa76ee50890186" alt="Proses Menenun Serbet dengan ATBM" loading="lazy">
+                </div>
+                <div class="jenis-card-body">
+                    <span class="jenis-card-tag">Alat Tenun Bukan Mesin (ATBM)</span>
+                    <h3>Tenun Serbet (Napkin)</h3>
+                    <p>Napkin atau kain serbet adalah kain berbentuk persegi atau persegi panjang yang digunakan untuk membersihkan tangan, mulut, maupun peralatan makan. Di Dukuh Japanan, napkin merupakan salah satu produk utama hasil kerajinan tenun yang dibuat menggunakan ATBM. Dibuat dari bahan katun yang memiliki daya serap tinggi, nyaman digunakan dan mudah dicuci.</p>
+                    <div class="jenis-card-details">
+                        <div class="jenis-detail"><span class="iconify" data-icon="lucide:palette"></span><span><strong>Motif Khas:</strong> Kain serbet sederhana fungsional</span></div>
+                        <div class="jenis-detail"><span class="iconify" data-icon="lucide:scan-search"></span><span><strong>Ciri-ciri:</strong> ATBM, persegi/persegi panjang, katun daya serap tinggi</span></div>
+                        <div class="jenis-detail"><span class="iconify" data-icon="lucide:home"></span><span><strong>Kegunaan:</strong> Rumah tangga, perhotelan, dan restoran</span></div>
+                        <div class="jenis-detail"><span class="iconify" data-icon="lucide:truck"></span><span><strong>Pemasaran:</strong> Melalui pengepul ke berbagai daerah, bahkan luar negeri</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Keunggulan -->
+<section class="section" id="keunggulan">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="section-label">Nilai Unggul</div>
+            <h2 class="section-title">Keunggulan Produk Tenun Japanan</h2>
+            <p class="section-desc">Alasan mengapa tenun Dukuh Japanan layak diapresiasi dan dilestarikan.</p>
+        </div>
+        <div class="keunggulan-grid">
+            <div class="keunggulan-card reveal">
+                <div class="keunggulan-icon"><span class="iconify" data-icon="lucide:shield-check"></span></div>
+                <h4>Kualitas Kain yang Tangguh</h4>
+                <p>Kain tenun Japanan memiliki daya tahan tinggi karena ditenun dengan teknik yang memadatkan benang secara optimal. Hasilnya tidak mudah sobek dan awet digunakan dalam jangka panjang, bahkan setelah dicuci berulang kali.</p>
+                <span class="keunggulan-highlight">Tahan lama & tidak mudah sobek</span>
+            </div>
+            <div class="keunggulan-card reveal">
+                <div class="keunggulan-icon"><span class="iconify" data-icon="lucide:gem"></span></div>
+                <h4>Bahan Baku Katun Premium</h4>
+                <p>Menggunakan benang katun pilihan yang memiliki serat halus dan kuat. Katun ini memberikan kenyamanan saat bersentuhan dengan kulit, tidak menimbulkan iritasi, serta memiliki daya serap yang baik terhadap air dan keringat.</p>
+                <span class="keunggulan-highlight">Nyaman & ramah kulit</span>
+            </div>
+            <div class="keunggulan-card reveal">
+                <div class="keunggulan-icon"><span class="iconify" data-icon="lucide:fingerprint"></span></div>
+                <h4>Identitas Khas Dukuh Japanan</h4>
+                <p>Setiap helai kain tenun Japanan membawa ciri khas yang tidak ditemukan di tempat lain. Motif dan pola yang dihasilkan merupakan cerminan dari kearifan lokal serta tradisi yang telah tertanam selama bergenerasi.</p>
+                <span class="keunggulan-highlight">Eksklusif & tidak terduplikasi</span>
+            </div>
+            <div class="keunggulan-card reveal">
+                <div class="keunggulan-icon"><span class="iconify" data-icon="lucide:layers"></span></div>
+                <h4>Multi-Fungsi & Serbaguna</h4>
+                <p>Produk tenun Japanan memiliki fleksibilitas tinggi dalam penggunaannya. Mulai dari kebutuhan fesyen seperti baju surjan dan kemeja, hingga kebutuhan rumah tangga seperti serbet untuk perhotelan dan restoran.</p>
+                <span class="keunggulan-highlight">Fesyen & rumah tangga</span>
+            </div>
+            <div class="keunggulan-card reveal">
+                <div class="keunggulan-icon"><span class="iconify" data-icon="lucide:globe"></span></div>
+                <h4>Jangkauan Pasar Luas</h4>
+                <p>Meski diproduksi secara tradisional di sebuah dukuh, produk tenun Japanan telah menembus pasar yang luas. Melalui jaringan pengepul, produk ini didistribusikan ke berbagai daerah di Indonesia, dan sebagian bahkan telah meraih pasar luar negeri.</p>
+                <span class="keunggulan-highlight">Nasional hingga ekspor</span>
+            </div>
+            <div class="keunggulan-card reveal">
+                <div class="keunggulan-icon"><span class="iconify" data-icon="lucide:landmark"></span></div>
+                <h4>Nilai Historis & Warisan Budaya</h4>
+                <p>Tenun Japanan bukan sekadar produk komersial, melainkan warisan budaya yang menyimpan nilai historis. Keberadaannya menjadi bukti kehidupan dan keterampilan masyarakat Japanan sejak masa lampau yang terus dijaga hingga kini.</p>
+                <span class="keunggulan-highlight">Warisan turun-temurun</span>
+            </div>
+            <div class="keunggulan-card reveal">
+                <div class="keunggulan-icon"><span class="iconify" data-icon="lucide:hand-metal"></span></div>
+                <h4>Ketelitian Tangan Terampil</h4>
+                <p>Proses penenunan yang dilakukan secara manual oleh pengrajin berpengalaman menghasilkan kain dengan ketelitian tinggi. Setiap helai benang ditempatkan dengan presisi, menghasilkan kain yang rapi dan berkualitas konsisten.</p>
+                <span class="keunggulan-highlight">Handmade & presisi</span>
+            </div>
+            <div class="keunggulan-card reveal">
+                <div class="keunggulan-icon"><span class="iconify" data-icon="lucide:leaf"></span></div>
+                <h4>Ramah Lingkungan</h4>
+                <p>Proses produksi tenun Japanan menggunakan alat tradisional tanpa energi listrik besar dan tanpa limbah berbahaya. Penggunaan bahan katun alami menjadikan produk ini lebih ramah lingkungan dibandingkan produk tekstil sintetis modern.</p>
+                <span class="keunggulan-highlight">Proses alami & berkelanjutan</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Cara Pembuatan -->
+<section class="section section-alt" id="pembuatan">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="section-label">Proses Produksi</div>
+            <h2 class="section-title">Cara Pembuatan Tenun Japanan</h2>
+            <p class="section-desc">Tahapan lengkap proses pembuatan tenun menggunakan ATBM dan ATM.</p>
+        </div>
+        <div class="proses-tabs reveal">
+            <button class="proses-tab active" data-tab="atbm">Alat Tenun Bukan Mesin (ATBM)</button>
+            <button class="proses-tab" data-tab="atm">Alat Tenun Mesin (ATM)</button>
+        </div>
+
+        <!-- Panel ATBM -->
+        <div class="proses-panel active" id="panel-atbm">
+            <div class="proses-steps">
+                <div class="proses-step reveal">
+                    <div class="proses-step-num">1</div>
+                    <div class="proses-step-content">
+                        <h4>Persiapan Bahan Baku</h4>
+                        <p>Pengrajin menyiapkan benang lungsi (benang memanjang) dan benang pakan (benang mendatar), umumnya menggunakan benang katun berkualitas yang diperoleh dari pasar atau pemasok benang terpercaya.</p>
+                        <span class="step-note">Bahan utama: benang katun</span>
+                    </div>
+                </div>
+                <div class="proses-step reveal">
+                    <div class="proses-step-num">2</div>
+                    <div class="proses-step-content">
+                        <h4>Pembuatan Strengan</h4>
+                        <p>Proses mengukur dan menyusun benang sesuai panjang dan jumlah yang dibutuhkan untuk satu set kain. Benang dihela pada alat strengan hingga membentuk rangkaian benang yang panjangnya sesuai dengan lebar dan panjang kain yang akan dibuat.</p>
+                        <span class="step-note">Menentukan panjang & lebar kain</span>
+                    </div>
+                </div>
+                <div class="proses-step reveal">
+                    <div class="proses-step-num">3</div>
+                    <div class="proses-step-content">
+                        <h4>Proses Clos</h4>
+                        <p>Menggulung atau memindahkan benang dari alat strengan ke gulungan (beam) yang akan dipasang pada alat tenun. Proses ini bertujuan menjaga kerapian dan ketegangan benang agar siap digunakan dalam penenunan.</p>
+                        <span class="step-note">Penggulungan benang ke beam</span>
+                    </div>
+                </div>
+                <div class="proses-step reveal">
+                    <div class="proses-step-num">4</div>
+                    <div class="proses-step-content">
+                        <h4>Pemasangan Benang Lungsi</h4>
+                        <p>Benang lungsi yang telah digulung dipasang pada ATBM melalui berbagai komponen seperti heddle (sisir pengangkat benang) dan reed (sisir pemadat). Pemasangan dilakukan dengan ketelitian tinggi agar posisi benang sejajar dan tidak saling bertumpuk.</p>
+                        <span class="step-note">Tahap paling teknis & memakan waktu</span>
+                    </div>
+                </div>
+                <div class="proses-step reveal">
+                    <div class="proses-step-num">5</div>
+                    <div class="proses-step-content">
+                        <h4>Penyusunan Pola Tenun</h4>
+                        <p>Benang lungsi diatur melalui heddle sesuai dengan pola kain serbet yang akan dibuat. Pengaturan pola ini menentukan tampilan akhir kain, termasuk kerapatan dan struktur anyaman.</p>
+                        <span class="step-note">Menentukan tampilan akhir kain</span>
+                    </div>
+                </div>
+                <div class="proses-step reveal">
+                    <div class="proses-step-num">6</div>
+                    <div class="proses-step-content">
+                        <h4>Proses Penenunan</h4>
+                        <p>Memasukkan benang pakan menggunakan sekoci secara bergantian melalui celah-celah benang lungsi yang terbuka. Setiap lemparan sekoci diikuti dengan pengetukan reed untuk merapatkan benang pakan terhadap benang lungsi. Seluruh proses dilakukan secara manual, membutuhkan ketelitian, kesabaran, dan kekonsistenan tinggi.</p>
+                        <span class="step-note">Inti proses: sepenuhnya manual</span>
+                    </div>
+                </div>
+                <div class="proses-step reveal">
+                    <div class="proses-step-num">7</div>
+                    <div class="proses-step-content">
+                        <h4>Pemeriksaan Hasil Tenun</h4>
+                        <p>Setelah kain selesai ditenun, dilakukan pemeriksaan menyeluruh untuk memastikan tidak ada benang putus, motif yang bergeser, atau cacat lain pada kain. Kain yang lolos pemeriksaan siap untuk dijual.</p>
+                        <span class="step-note">Kualitas control sebelum penjualan</span>
+                    </div>
+                </div>
+                <div class="proses-step reveal">
+                    <div class="proses-step-num">8</div>
+                    <div class="proses-step-content">
+                        <h4>Penjualan kepada Pengepul</h4>
+                        <p>Kain yang telah selesai dan lolos pemeriksaan dijual kepada pengepul. Pengepul kemudian melakukan proses finishing seperti pencucian, pemotongan sesuai ukuran, dan pengemasan sebelum mendistribusikan ke pasar.</p>
+                        <span class="step-note">Finishing dilakukan oleh pengepul</span>
+                    </div>
+                </div>
+            </div>
+            <div class="alur-box reveal">
+                <h4><span class="iconify" data-icon="lucide:route"></span>Alur Proses ATBM</h4>
+                <p class="alur-text">Persiapan benang → Strengan → Clos → Pemasangan lungsi → Pola → Penenunan → Pemeriksaan → Penjualan ke pengepul → Finishing → Pemasaran.</p>
+            </div>
+        </div>
+
+        <!-- Panel ATM -->
+        <div class="proses-panel" id="panel-atm">
+            <div class="proses-steps">
+                <div class="proses-step reveal">
+                    <div class="proses-step-num">1</div>
+                    <div class="proses-step-content">
+                        <h4>Persiapan Benang & Desain Motif</h4>
+                        <p>Benang katun disiapkan sesuai kebutuhan produksi. Berbeda dengan ATBM, pada proses ATM pengrajin juga menyiapkan desain motif lurik yang akan diterapkan, termasuk menentukan kombinasi warna dan lebar garis yang diinginkan.</p>
+                        <span class="step-note">Desain motif ditentukan di awal</span>
+                    </div>
+                </div>
+                <div class="proses-step reveal">
+                    <div class="proses-step-num">2</div>
+                    <div class="proses-step-content">
+                        <h4>Penggulungan Benang pada Beam</h4>
+                        <p>Benang lungsi digulung secara mekanis pada beam mesin tenun. Proses ini lebih cepat dibandingkan proses manual pada ATBM karena menggunakan bantuan mesin penggulung.</p>
+                        <span class="step-note">Proses mekanis lebih cepat</span>
+                    </div>
+                </div>
+                <div class="proses-step reveal">
+                    <div class="proses-step-num">3</div>
+                    <div class="proses-step-content">
+                        <h4>Setting Mesin Tenun</h4>
+                        <p>Mesin tenun dikonfigurasi sesuai dengan motif lurik yang akan diproduksi. Termasuk pengaturan heddle, reed, serta mekanisme pengangkat benang yang dikendalikan oleh sistem pedal atau rantai pada mesin.</p>
+                        <span class="step-note">Konfigurasi mesin sesuai motif</span>
+                    </div>
+                </div>
+                <div class="proses-step reveal">
+                    <div class="proses-step-num">4</div>
+                    <div class="proses-step-content">
+                        <h4>Pemasangan Benang Lungsi pada Mesin</h4>
+                        <p>Benang lungsi dari beam dimasukkan melalui heddle dan reed mesin tenun. Meskipun lebih terstruktur, proses ini tetap memerlukan ketelitian agar benang tidak tersangkut atau putus saat mesin beroperasi.</p>
+                        <span class="step-note">Memerlukan ketelitian pemasangan</span>
+                    </div>
+                </div>
+                <div class="proses-step reveal">
+                    <div class="proses-step-num">5</div>
+                    <div class="proses-step-content">
+                        <h4>Proses Penenunan Mekanis</h4>
+                        <p>Mesin tenun dioperasikan untuk menyisipkan benang pakan secara otomatis melalui celah benang lungsi. Pengrajin menggerakkan pedal atau tuas mesin yang mengatur pola anyaman. Proses ini jauh lebih cepat dibandingkan ATBM.</p>
+                        <span class="step-note">Produksi jauh lebih cepat</span>
+                    </div>
+                </div>
+                <div class="proses-step reveal">
+                    <div class="proses-step-num">6</div>
+                    <div class="proses-step-content">
+                        <h4>Pengawasan Kualitas Selama Produksi</h4>
+                        <p>Selama mesin beroperasi, pengrajin terus memantau kualitas kain yang dihasilkan. Jika ditemukan benang putus atau motif yang tidak sesuai, mesin dapat dihentikan sementara untuk dilakukan perbaikan.</p>
+                        <span class="step-note">Monitoring kontinu selama produksi</span>
+                    </div>
+                </div>
+                <div class="proses-step reveal">
+                    <div class="proses-step-num">7</div>
+                    <div class="proses-step-content">
+                        <h4>Pengambilan & Pemeriksaan Akhir</h4>
+                        <p>Kain yang telah selesai ditenun dilepas dari mesin, kemudian dilakukan pemeriksaan akhir terhadap keseluruhan kain untuk memastikan kualitas, ketebalan, dan konsistensi motif sebelum siap dipasarkan.</p>
+                        <span class="step-note">Quality control akhir produk</span>
+                    </div>
+                </div>
+                <div class="proses-step reveal">
+                    <div class="proses-step-num">8</div>
+                    <div class="proses-step-content">
+                        <h4>Finishing & Pemasaran</h4>
+                        <p>Kain melewati proses finishing berupa pencucian, penyetelan ukuran, dan pengemasan. Kain lurik siap dipasarkan langsung kepada konsumen atau melalui distributor ke berbagai daerah.</p>
+                        <span class="step-note">Siap dipasarkan ke konsumen</span>
+                    </div>
+                </div>
+            </div>
+            <div class="alur-box reveal">
+                <h4><span class="iconify" data-icon="lucide:route"></span>Alur Proses ATM</h4>
+                <p class="alur-text">Persiapan benang & desain → Penggulungan mekanis → Setting mesin → Pemasangan lungsi → Penenunan mekanis → Pengawasan kualitas → Pemeriksaan akhir → Finishing → Pemasaran.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Galeri -->
+<section class="section" id="galeri">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="section-label">Dokumentasi</div>
+            <h2 class="section-title">Galeri Tenun Japanan</h2>
+            <p class="section-desc">Dokumentasi visual kegiatan dan hasil tenun di Dukuh Japanan.</p>
+        </div>
+        <div class="galeri-grid">
+            <div class="galeri-item reveal"><span class="iconify" data-icon="lucide:image-off"></span><span>Foto 1</span></div>
+            <div class="galeri-item reveal"><span class="iconify" data-icon="lucide:image-off"></span><span>Foto 2</span></div>
+            <div class="galeri-item reveal"><span class="iconify" data-icon="lucide:image-off"></span><span>Foto 3</span></div>
+            <div class="galeri-item reveal"><span class="iconify" data-icon="lucide:image-off"></span><span>Foto 4</span></div>
+            <div class="galeri-item reveal"><span class="iconify" data-icon="lucide:image-off"></span><span>Foto 5</span></div>
+            <div class="galeri-item reveal"><span class="iconify" data-icon="lucide:image-off"></span><span>Foto 6</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- Peta -->
+<section class="section section-alt" id="peta">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="section-label">Lokasi</div>
+            <h2 class="section-title">Peta Lokasi Desa Japanan</h2>
+            <p class="section-desc">Temukan lokasi Desa Japanan di Kecamatan Cawas, Kabupaten Klaten, Jawa Tengah.</p>
+        </div>
+        <div class="map-container reveal">
+            <div id="map"></div>
+        </div>
+        <div class="map-info reveal">
+            <div class="map-info-card">
+                <span class="iconify" data-icon="lucide:map-pin"></span>
+                <div><div class="info-label">Desa</div><div class="info-value">Japanan</div></div>
+            </div>
+            <div class="map-info-card">
+                <span class="iconify" data-icon="lucide:building"></span>
+                <div><div class="info-label">Kecamatan</div><div class="info-value">Cawas</div></div>
+            </div>
+            <div class="map-info-card">
+                <span class="iconify" data-icon="lucide:landmark"></span>
+                <div><div class="info-label">Kabupaten</div><div class="info-value">Klaten</div></div>
+            </div>
+            <div class="map-info-card">
+                <span class="iconify" data-icon="lucide:map"></span>
+                <div><div class="info-label">Provinsi</div><div class="info-value">Jawa Tengah</div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Video -->
+<section class="section" id="video">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="section-label">Audio Visual</div>
+            <h2 class="section-title">Video Dokumentasi</h2>
+            <p class="section-desc">Saksikan proses pembuatan tenun Dukuh Japanan secara langsung.</p>
+        </div>
+        <div class="video-container reveal">
+            <iframe src="about:blank" title="Video Tenun Japanan" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="footer-inner">
+        <div class="footer-pattern"></div>
+        <div class="footer-top">
+            <div class="footer-brand">
+                <h3>Tenun Dukuh Japanan</h3>
+                <p>Website informasi dan pelestarian budaya tenun tradisional Dukuh Japanan, Desa Japanan, Kecamatan Cawas, Kabupaten Klaten, Jawa Tengah.</p>
+                <div class="footer-address">
+                    <span class="iconify" data-icon="lucide:map-pin"></span>
+                    <span>Dukuh Japanan, Desa Japanan, Kecamatan Cawas, Kabupaten Klaten, Jawa Tengah</span>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Navigasi</h4>
+                <ul>
+                    <li><a href="#beranda">Beranda</a></li>
+                    <li><a href="#profil">Profil Desa</a></li>
+                    <li><a href="#sejarah">Sejarah Tenun</a></li>
+                    <li><a href="#jenis">Jenis Tenun</a></li>
+                    <li><a href="#keunggulan">Keunggulan</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Lainnya</h4>
+                <ul>
+                    <li><a href="#pembuatan">Cara Pembuatan</a></li>
+                    <li><a href="#galeri">Galeri</a></li>
+                    <li><a href="#peta">Peta Lokasi</a></li>
+                    <li><a href="#video">Video</a></li>
+                    <li><a href="#visimisi">Visi & Misi</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2025 Tenun Dukuh Japanan — Desa Japanan, Cawas, Klaten. Hak cipta dilindungi.
+        </div>
+    </div>
+</footer>
+
+<button class="back-to-top" id="backToTop" aria-label="Kembali ke atas"><span class="iconify" data-icon="lucide:chevron-up"></span></button>
+
+<script>
+window.addEventListener('load',()=>{document.getElementById('pageLoader').classList.add('hidden')});
+
+const navbar=document.getElementById('navbar');
+window.addEventListener('scroll',()=>{
+    navbar.classList.toggle('scrolled',window.scrollY>50);
+    document.getElementById('backToTop').classList.toggle('visible',window.scrollY>600);
+});
+
+const navToggle=document.getElementById('navToggle'),navLinks=document.getElementById('navLinks');
+navToggle.addEventListener('click',()=>navLinks.classList.toggle('open'));
+navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>navLinks.classList.remove('open')));
+
+const sections=document.querySelectorAll('section[id]');
+window.addEventListener('scroll',()=>{
+    let cur='';
+    sections.forEach(s=>{if(window.scrollY>=s.offsetTop-120)cur=s.id});
+    navLinks.querySelectorAll('a').forEach(a=>{
+        a.classList.toggle('active',a.getAttribute('href')==='#'+cur);
+    });
+});
+
+document.getElementById('backToTop').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+const revealEls=document.querySelectorAll('.reveal,.reveal-left,.reveal-right');
+const revealObserver=new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('active');revealObserver.unobserve(e.target)}});
+},{threshold:0.1,rootMargin:'0px 0px -40px 0px'});
+revealEls.forEach(el=>revealObserver.observe(el));
+
+document.querySelectorAll('.proses-tab').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+        document.querySelectorAll('.proses-tab').forEach(t=>t.classList.remove('active'));
+        document.querySelectorAll('.proses-panel').forEach(p=>p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('panel-'+tab.dataset.tab).classList.add('active');
+        document.getElementById('panel-'+tab.dataset.tab).querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el=>{
+            el.classList.remove('active');
+            revealObserver.observe(el);
+        });
+    });
+});
+
+const map=L.map('map',{scrollWheelZoom:false}).setView([-7.72,110.62],13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    attribution:'&copy; OpenStreetMap contributors'
+}).addTo(map);
+const marker=L.marker([-7.72,110.62]).addTo(map);
+marker.bindPopup('<b>Desa Japanan</b><br>Kecamatan Cawas, Kabupaten Klaten<br>Jawa Tengah').openPopup();
+</script>
+</body>
+</html>
